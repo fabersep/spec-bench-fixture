@@ -1,4 +1,14 @@
+import { timingSafeEqual } from "node:crypto";
 import type { Invite } from "./types.ts";
+
+function tokensMatch(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) {
+    return false;
+  }
+  return timingSafeEqual(bufA, bufB);
+}
 
 export class InviteStore {
   #byId = new Map<string, Invite>();
@@ -14,7 +24,7 @@ export class InviteStore {
 
   findByToken(token: string): Invite | undefined {
     for (const invite of this.#byId.values()) {
-      if (invite.token === token) {
+      if (tokensMatch(invite.token, token)) {
         return { ...invite };
       }
     }

@@ -109,4 +109,13 @@ describe("Team Invites Service", () => {
     assert.equal(service.listOrgInvites("org-1").find((i) => i.id === i1.id)?.status, "revoked");
     assert.equal(service.listOrgInvites("org-1").find((i) => i.id === i2.id)?.status, "accepted");
   });
+
+  it("returns 404 for unknown or wrong-length invite tokens", () => {
+    const { service, handler } = setup();
+    service.createInvite({ orgId: "org-1", email: "f@example.com", actorId: "admin-1" });
+
+    const res = handler.handleAccept({ token: "short", actorId: "user-f" });
+    assert.equal(res.status, 404);
+    assert.equal(res.body.code, "INVITE_NOT_FOUND");
+  });
 });
