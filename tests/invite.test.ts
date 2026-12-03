@@ -88,12 +88,12 @@ describe("Team Invites Service", () => {
     });
     service.acceptInvite(accepted.token, "user-erin");
 
-    const revoked = service.revokeInvite(pending.id, "admin-2");
+    const revoked = service.revokeInvite("admin-2", pending.id);
     assert.equal(revoked.status, "revoked");
     assert.equal(auditLog.list().at(-1)?.action, "revoke");
 
     assert.throws(
-      () => service.revokeInvite(accepted.id, "admin-2"),
+      () => service.revokeInvite("admin-2", accepted.id),
       (err: unknown) => err instanceof ServiceError && err.status === 409 && err.code === "INVITE_ALREADY_ACCEPTED",
     );
   });

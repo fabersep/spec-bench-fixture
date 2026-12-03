@@ -22,7 +22,7 @@ export class InviteHttpHandler {
   }
 
   handleRevoke(payload: { inviteId: string; actorId: string }): HttpResponse {
-    return this.#wrap(200, () => ({ invite: this.#service.revokeInvite(payload.inviteId, payload.actorId) }));
+    return this.#wrap(200, () => ({ invite: this.#service.revokeInvite(payload.actorId, payload.inviteId) }));
   }
 
   #wrap(successStatus: number, fn: () => Record<string, unknown>): HttpResponse {

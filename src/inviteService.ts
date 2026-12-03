@@ -80,7 +80,10 @@ export class InviteService {
     return updated;
   }
 
-  revokeInvite(inviteId: string, actorId: string = "system"): Invite {
+  revokeInvite(actorId: string, inviteId: string): Invite {
+    if (!actorId.trim()) {
+      throw new ServiceError(400, "INVALID_ACTOR", "actorId is required.");
+    }
     const invite = this.#store.findById(inviteId);
     if (!invite) {
       throw new ServiceError(404, "INVITE_NOT_FOUND", "Invitation not found.");
