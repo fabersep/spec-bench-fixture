@@ -109,4 +109,14 @@ describe("Team Invites Service", () => {
     assert.equal(service.listOrgInvites("org-1").find((i) => i.id === i1.id)?.status, "revoked");
     assert.equal(service.listOrgInvites("org-1").find((i) => i.id === i2.id)?.status, "accepted");
   });
+
+  it("refreshes token and extends expiration for pending invites", () => {
+    const { service, advance } = setup();
+    const invite = service.createInvite({ orgId: "org-1", email: "z@example.com", actorId: "admin-1", ttlMs: 1_000 });
+    advance(500);
+
+    const refreshed = service.refreshInviteToken(invite.id, "admin-1", 5_000);
+    assert.notEqual(refreshed.token, invite.token);
+    assert.equal(refreshed.expiresAt, invite.createdAt + 5_500);
+  });
 });

@@ -106,4 +106,32 @@ export class InviteService {
   listOrgInvites(orgId: string): Invite[] {
     return this.#store.listByOrg(orgId);
   }
+
+  refreshInviteToken(inviteId: string, actorId: string, ttlMs: number = DEFAULT_TTL_MS): Invite {
+    const invite = this.#store.findById(inviteId);
+    if (!invite) {
+      throw new ServiceError(404, "INVITE_NOT_FOUND", "Invitation not found.");
+    }
+    if (invite.status !== "pending") {
+      throw new ServiceError(409, "INVITE_NOT_PENDING", `Invitation is already ${invite.status}.`);
+    }
+
+    const now = this.#now();
+    const nextToken = `${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+    const updated: Invite = {
+      ...invite,
+      token: nextToken,
+      expiresAt: now + ttlMs,
+    };
+
+    this.#store.save(updated);
+    this.#auditLog.record({
+      action: "refresh",
+      actorId,
+      inviteId: updated.id,
+      timestamp: now,
+      detail: `token=${nextToken}`,
+    });
+    return updated;
+  }
 }
