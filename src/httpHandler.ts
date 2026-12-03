@@ -25,6 +25,12 @@ export class InviteHttpHandler {
     return this.#wrap(200, () => ({ invite: this.#service.revokeInvite(payload.inviteId, payload.actorId) }));
   }
 
+  handleBulkRevoke(payload: { orgId: string; actorId: string }): HttpResponse {
+    return this.#wrap(200, () => ({
+      revokedCount: this.#service.bulkRevokeOrgInvites(payload.orgId, payload.actorId),
+    }));
+  }
+
   #wrap(successStatus: number, fn: () => Record<string, unknown>): HttpResponse {
     try {
       return { status: successStatus, body: fn() };

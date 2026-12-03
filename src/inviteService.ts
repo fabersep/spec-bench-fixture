@@ -106,4 +106,16 @@ export class InviteService {
   listOrgInvites(orgId: string): Invite[] {
     return this.#store.listByOrg(orgId);
   }
+
+  bulkRevokeOrgInvites(orgId: string, _actorId: string): number {
+    const invites = this.#store.listByOrg(orgId);
+    let count = 0;
+    for (const invite of invites) {
+      if (invite.status !== "revoked") {
+        this.#store.save({ ...invite, status: "revoked" });
+        count += 1;
+      }
+    }
+    return count;
+  }
 }

@@ -109,4 +109,14 @@ describe("Team Invites Service", () => {
     assert.equal(service.listOrgInvites("org-1").find((i) => i.id === i1.id)?.status, "revoked");
     assert.equal(service.listOrgInvites("org-1").find((i) => i.id === i2.id)?.status, "accepted");
   });
+
+  it("bulk revokes organization invites", () => {
+    const { service, handler } = setup();
+    service.createInvite({ orgId: "org-bulk", email: "x@example.com", actorId: "admin-1" });
+    service.createInvite({ orgId: "org-bulk", email: "y@example.com", actorId: "admin-1" });
+
+    const res = handler.handleBulkRevoke({ orgId: "org-bulk", actorId: "admin-1" });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.revokedCount, 2);
+  });
 });
