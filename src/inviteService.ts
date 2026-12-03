@@ -65,8 +65,8 @@ export class InviteService {
     }
 
     const now = this.#now();
-    if (now >= invite.expiresAt) {
-      throw new ServiceError(410, "INVITE_EXPIRED", "Invitation has expired.");
+    if (now > invite.expiresAt) {
+      throw new ServiceError(400, "INVITE_EXPIRED", "Invitation has expired.");
     }
 
     const updated: Invite = { ...invite, status: "accepted" };

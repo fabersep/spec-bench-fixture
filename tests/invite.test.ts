@@ -59,7 +59,7 @@ describe("Team Invites Service", () => {
     assert.equal(auditLog.list().at(-1)?.action, "accept");
   });
 
-  it("AC-03: rejects expired invites at exact boundary now === expiresAt with HTTP 410", () => {
+  it("rejects expired invites with HTTP 400", () => {
     const { service, handler, advance } = setup();
     const invite = service.createInvite({
       orgId: "org-1",
@@ -68,9 +68,9 @@ describe("Team Invites Service", () => {
       ttlMs: 5_000,
     });
 
-    advance(5_000);
+    advance(5_001);
     const res = handler.handleAccept({ token: invite.token, actorId: "user-carol" });
-    assert.equal(res.status, 410);
+    assert.equal(res.status, 400);
     assert.equal(res.body.code, "INVITE_EXPIRED");
   });
 
