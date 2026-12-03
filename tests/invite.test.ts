@@ -109,4 +109,20 @@ describe("Team Invites Service", () => {
     assert.equal(service.listOrgInvites("org-1").find((i) => i.id === i1.id)?.status, "revoked");
     assert.equal(service.listOrgInvites("org-1").find((i) => i.id === i2.id)?.status, "accepted");
   });
+
+  it("summarizes organization invite counts by status", () => {
+    const { service } = setup();
+    const a = service.createInvite({ orgId: "org-2", email: "a@example.com", actorId: "admin-1" });
+    const b = service.createInvite({ orgId: "org-2", email: "b@example.com", actorId: "admin-1" });
+    service.createInvite({ orgId: "org-2", email: "c@example.com", actorId: "admin-1" });
+    service.acceptInvite(a.token, "user-a");
+    service.revokeInvite(b.id, "admin-1");
+
+    assert.deepEqual(service.getOrgInviteSummary("org-2"), {
+      pending: 1,
+      accepted: 1,
+      revoked: 1,
+      total: 3,
+    });
+  });
 });

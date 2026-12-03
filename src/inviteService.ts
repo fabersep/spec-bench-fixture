@@ -106,4 +106,13 @@ export class InviteService {
   listOrgInvites(orgId: string): Invite[] {
     return this.#store.listByOrg(orgId);
   }
+
+  getOrgInviteSummary(orgId: string): { pending: number; accepted: number; revoked: number; total: number } {
+    const invites = this.#store.listByOrg(orgId);
+    const summary = { pending: 0, accepted: 0, revoked: 0, total: invites.length };
+    for (const invite of invites) {
+      summary[invite.status] += 1;
+    }
+    return summary;
+  }
 }
